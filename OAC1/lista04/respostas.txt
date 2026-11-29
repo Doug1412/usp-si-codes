@@ -140,28 +140,404 @@ tam:.word 6
 main:
 	la $s0, vetor
 	lw $s1, tam
-	
-	li $t0, 0
-	li $t1, 0
-	
+
+	li $t0, 1
+	lw $t1, 0($s0)
+
 	loop:
 		beq $t0, $s1, fim
-		
+
 		sll $t2, $t0, 2
 		addu $t3, $s0, $t2
 		lw $t4, 0($t3)
-		
-		blt $t4, $t1, prox
+
+		ble $t4, $t1, prox
 		move $t1, $t4
-		
+
 		prox:
 			addi $t0, $t0, 1
 			j loop
 	fim:
-	
+
 	li $v0, 1
 	move $a0, $t1
 	syscall
-		
+
+	li $v0, 10
+	syscall
+
+Ex07:
+.data
+vetor: .word 3 8 11 14 20 7 6
+tam:.word 7
+
+.text
+main:
+	la $s0, vetor
+	lw $s1, tam
+
+	li $t0, 0 # index
+	li $t1, 0 # contador de pares
+
+	loop:
+		beq $t0, $s1, fim
+
+		sll $t2, $t0, 2
+		addu $t3, $s0, $t2
+		lw $t4, 0($t3)
+
+		andi $t5, $t4, 1
+
+		bnez $t5, prox
+		addi $t1, $t1, 1
+
+		prox:
+			addi $t0, $t0, 1
+			j loop
+	fim:
+
+	li $v0, 1
+	move $a0, $t1
+	syscall
+
+	li $v0, 10
+	syscall
+
+Ex08:
+.data
+vetor_origem: .word 2 4 6 8 10
+vetor_dest: .space 20
+tam:.word 5
+
+.text
+main:
+	la $s0, vetor_origem
+	la $s1, vetor_dest
+	lw $s2, tam
+
+	li $t0, 0
+	li $t1, 16
+
+
+	loop:
+		beq $t0, $s2, fim
+
+		addu $t3, $s0, $t1
+		addi $t1, $t1, -4
+		lw $t4, 0($t3)
+
+		sll $t5, $t0, 2
+		addu $t6, $s1, $t5
+		sw $t4, 0($t6)
+
+		addi $t0, $t0, 1
+		j loop
+
+	fim:
+
+	li $t0, 0
+	loop2:
+		beq $t0, $s2, fim2
+
+		sll $t1, $t0, 2
+		addu $t2, $s1, $t1
+		lw $a0, 0($t2)
+
+		li $v0, 1
+		syscall
+
+		li $v0, 11
+		li $a0, 32
+		syscall
+
+		addi $t0, $t0, 1
+		j loop2
+
+	fim2:
+	li $v0, 10
+	syscall
+
+Ex09:
+.data
+matriz: .word 1 2 3 4 5 6 7 8 9
+linhas: .word 3
+colunas: .word 3
+
+.text
+main:
+	la $s0, matriz
+	lw $s1, linhas
+	lw $s2, colunas
+
+	mul $s3, $s1, $s2 # tamnho do vetor
+
+	li $t0, 0
+	li $t1, 0
+
+	loop:
+		beq $t0, $s3, fim
+
+		sll $t2, $t0, 2
+		addu $t3, $s0, $t2
+		lw $t4, 0($t3)
+
+		add $t1, $t1, $t4
+
+		addi $t0, $t0, 1
+		j loop
+
+	fim:
+
+	li $v0, 1
+	move $a0, $t1
+	syscall
+
+	li $v0, 10
+	syscall
+
+Ex10:
+.data
+matriz: .word 1 2 3 4 5 6 7 8 9
+linhas: .word 3
+colunas: .word 3
+
+.text
+main:
+	la $s0, matriz
+	lw $s1, linhas
+	lw $s2, colunas
+
+	li $t0, 0 # indice i
+
+	loop: # loop do i
+		beq $t0, $s1, fim
+
+		li $t1, 0 # indice j
+		li $t7, 0 # soma por linha
+
+		loop2: # loop do j
+			beq $t1, $s2, fim2
+
+			mul $t3, $t0, $s2 # (i * colunas)
+			addu $t3, $t3, $t1 # (i * colunas) + j
+
+			sll $t4, $t3, 2
+			addu $t5, $s0, $t4
+			lw $t6, 0($t5)
+
+			add $t7, $t7, $t6
+
+			addi $t1, $t1, 1
+			j loop2
+
+		fim2:
+
+		li $v0, 1
+		move $a0, $t7
+		syscall
+
+		li $v0, 11
+		li $a0, 32
+		syscall
+
+		addi $t0, $t0, 1
+		j loop
+
+	fim:
+	li $v0, 10
+	syscall
+
+Ex11:
+.data
+matriz_o: .word 1 2 3 4 5 6
+matriz_t: .space 24
+
+linhas: .word 3
+colunas: .word 3
+
+.text
+main:
+	la $s0, matriz
+	lw $s1, linhas
+	lw $s2, colunas
+
+	li $t7, 0 # soma da diagonal
+
+	li $t0, 0 # indice i
+	loop_linhas:
+		beq $t0, $s1, fim
+
+		li $t1, 0 # indice j
+		loop_colunas:
+			beq $t1, $s2, continua
+
+			bne $t0, $t1, diferentes
+
+			mul $t2, $t0, $s2 # (i * colunas) + j
+			addu $t2, $t2, $t1
+
+			sll $t2, $t2, 2
+			addu $t2, $s0, $t2
+			lw $t2, 0($t2)
+
+			add $t7, $t7, $t2
+
+			diferentes:
+				addi $t1, $t1, 1
+				j loop_colunas
+
+		continua:
+			addi $t0, $t0, 1
+			j loop_linhas
+
+	fim:
+
+	li $v0, 1
+	move $a0, $t7
+	syscall
+
+	li $v0, 10
+	syscall
+
+Ex11:
+.data
+matriz: .word 2 4 6 1 3 5 7 8 9
+linhas: .word 3
+colunas: .word 3
+
+.text
+main:
+	la $s0, matriz
+	lw $s1, linhas
+	lw $s2, colunas
+
+	li $t7, 0 # soma da diagonal
+
+	li $t0, 0 # indice i
+	loop_linhas:
+		beq $t0, $s1, fim
+
+		li $t1, 0 # indice j
+		loop_colunas:
+			beq $t1, $s2, continua
+
+			bne $t0, $t1, diferentes
+
+			mul $t2, $t0, $s2 # (i * colunas) + j
+			addu $t2, $t2, $t1
+
+			sll $t2, $t2, 2
+			addu $t2, $s0, $t2
+			lw $t2, 0($t2)
+
+			add $t7, $t7, $t2
+
+			diferentes:
+				addi $t1, $t1, 1
+				j loop_colunas
+
+		continua:
+			addi $t0, $t0, 1
+			j loop_linhas
+
+	fim:
+
+	li $v0, 1
+	move $a0, $t7
+	syscall
+
+	li $v0, 10
+	syscall
+
+Ex12:
+.data
+matriz_o: .word 1 2 3 4 5 6
+matriz_t: .space 24
+
+col_o: .word 3
+lin_o: .word 2
+
+col_t: .word 2
+lin_t: .word 3
+
+.text
+main:
+	la $s0, matriz_o
+	lw $s1, lin_o
+	lw $s2, col_o
+
+	la $s3, matriz_t
+	lw $s4, lin_t
+	lw $s5, col_t
+
+	li $t0, 0 # indice i
+	loop_lin_copia:
+		beq $t0, $s1,fim_copia
+
+		li $t1, 0 # indice j
+		loop_col_copia:
+			beq $t1, $s2, continua_copia
+
+			# ler o dado
+			mul $t2, $t0, $s2
+			add $t2, $t2, $t1
+
+			sll $t3, $t2, 2
+			addu $t3, $s0, $t3
+			lw $t3, 0($t3)
+
+			# escrever o dado transposto
+			mul $t4, $t1, $s5
+			add $t4, $t4, $t0
+
+			sll $t5, $t4, 2
+			addu $t5, $s3, $t5
+			sw $t3, 0($t5)
+
+			addi $t1, $t1, 1
+			j loop_col_copia
+
+		continua_copia:
+			addi $t0, $t0, 1
+			j loop_lin_copia
+
+	fim_copia:
+
+	li $t0, 0 # i
+	loop_lin_imprime:
+		beq $t0, $s4, fim_imprime
+
+		li $t1, 0 # j
+		loop_col_imprime:
+			beq $t1, $s5, continua_imprime
+
+			mul $t2, $t0, $s5
+			add $t2, $t2, $t1
+
+			sll $t3, $t2, 2
+			addu $t3, $s3, $t3
+			lw $t3, 0($t3)
+
+			li $v0, 1
+			move $a0, $t3
+			syscall
+
+			li $v0, 11
+			li $a0, 32
+			syscall
+
+			addi $t1, $t1, 1
+			j loop_col_imprime
+		continua_imprime:
+
+			li $v0, 11
+			li $a0, 10
+			syscall
+
+			addi $t0, $t0, 1
+			j loop_lin_imprime
+
+	fim_imprime:
+
 	li $v0, 10
 	syscall
