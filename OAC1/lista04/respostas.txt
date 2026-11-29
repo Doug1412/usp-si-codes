@@ -1,0 +1,167 @@
+Ex01:
+main:
+	li $t0, 1
+	
+	loop:
+		bgt $t0, 10, sair
+		
+		# valor
+		li $v0, 1
+		move $a0, $t0
+		syscall
+		
+		# quebra de linha
+		li $v0, 11
+		li $a0, 10
+		syscall
+		
+		addi $t0, $t0 , 1
+		j loop
+		
+	sair:
+	li $v0, 10
+	syscall
+	
+
+Ex02:
+main:
+	li $t0, 1
+	li $t1, 0
+	loop:
+		bgt $t0, 10, sair
+		
+		add $t1, $t1, $t0
+		
+		addi $t0, $t0 , 1
+		j loop
+		
+	sair:
+	
+	# valor
+	li $v0, 1
+	move $a0, $t1
+	syscall
+	
+	# quebra de linha
+	li $v0, 11
+	li $a0, 10
+	syscall
+	
+	
+	li $v0, 10
+	syscall
+	
+	
+Ex03:
+main:
+	li $t0, 5
+	li $t1, 1
+	
+	loop:
+		beq $t0, 1, fim
+		
+		mul $t1, $t1, $t0
+		
+		add $t0, $t0, -1
+		j loop
+	fim:
+	
+	li $v0, 1
+	move $a0, $t1
+	syscall
+	
+	li $v0, 10
+	syscall
+
+Ex04:
+main:
+	li $t0, 1 # cont pro for
+	li $t1, 3 # divisor
+	li $t2, 0 # contador de divisiveis
+	
+	loop: 
+		bgt $t0, 50, fim
+		div $t0, $t1
+		mfhi $t3
+		
+		bnez $t3, nao_divisivel 
+		addi $t2, $t2, 1
+		
+		nao_divisivel:
+			addi $t0, $t0, 1
+			j loop
+	fim:
+	li $v0, 1
+	move $a0, $t2
+	syscall
+		
+	li $v0, 10
+	syscall
+
+Ex05:
+.data
+vetor: .word 4, 8, 2, 6, 10
+tam: .word 5
+
+.text
+main:
+	la $s0, vetor
+	lw $s1, tam
+	
+	li $t0, 0
+	li $t1, 0
+	
+	loop:
+		beq $t0, $s1, fim
+		
+		sll $t3, $t0, 2
+		addu $t4, $s0, $t3
+		lw $t5, 0($t4)
+		
+		add $t1, $t1, $t5
+		
+		addi $t0, $t0, 1
+		j loop
+		
+	fim:
+	li $v0, 1
+	move $a0, $t1
+	syscall
+		
+	li $v0, 10
+	syscall
+
+Ex06:
+.data
+vetor: .word 12 5 18 7 20 3
+tam:.word 6
+
+.text
+main:
+	la $s0, vetor
+	lw $s1, tam
+	
+	li $t0, 0
+	li $t1, 0
+	
+	loop:
+		beq $t0, $s1, fim
+		
+		sll $t2, $t0, 2
+		addu $t3, $s0, $t2
+		lw $t4, 0($t3)
+		
+		blt $t4, $t1, prox
+		move $t1, $t4
+		
+		prox:
+			addi $t0, $t0, 1
+			j loop
+	fim:
+	
+	li $v0, 1
+	move $a0, $t1
+	syscall
+		
+	li $v0, 10
+	syscall

@@ -1,0 +1,172 @@
+EX01:
+    li $t0, 25
+    li $t1, 17
+    add $t2, $t0, $t1
+    
+    li $v0, 1
+    move $a0, $t2
+    syscall
+    
+    li   $v0, 10         # encerrar
+    syscall
+
+EX02:
+    # f = (g + h) - (i + j)
+    # f, g, h, i, j --> $s0, $s1, $s2, $s3, $s4
+    add $t1, $s1, $s2
+    add $t2, $s3, $s4
+    sub $s0, $t1, $t2
+ 
+    li $v0, 10
+    syscall
+
+EX03: 
+   li $t0, 2
+   
+   sll $t1, $t0, 4
+   
+   li $v0, 1
+   move $a0, $t1
+   syscall
+   
+   li $v0, 10
+   syscall
+
+EX04:
+   li $t0, 18
+   
+   srl $t1, $t0, 3
+   
+   li $v0, 1
+   move $a0, $t1
+   syscall
+   
+   li $v0, 10
+   syscall
+
+EX05:
+	# Parte (a): zera os 16 bits menos significativos em $t0
+	li $s0, 0xFFFFFFFF
+	
+	lui $t2, 0xFFFF         # $t2 = 0xFFFF0000 (máscara)
+	and $t0, $s0, $t2       # $t0 = $s0 AND 0xFFFF0000
+	
+	li $v0, 1
+	move $a0, $t0
+	syscall # -65536, 1111 1111 1111 1111 0000 0000 0000 0000
+	
+	# Parte (b): liga os 4 bits menos significativos em $t1
+	li $s0, 0x00000000
+	
+	ori $t1, $s0, 0x000F    # $t1 = $s0 OR 0x0000000F
+	
+	li $v0, 1
+	move $a0, $t1 
+	syscall # 15, 0000 0000 0000 0000 0000 0000 0000 1111 
+	
+	li $v0, 10
+	syscall
+
+EX06:
+	li $t0, 0xFFFFFFFF
+	
+	nor $t1, $t0, $zero
+	
+	li $v0, 1
+	move $a0, $t1
+	syscall
+	
+	li $v0, 10
+	syscall
+
+EX08:
+	li $t0, 0x0000000F
+	
+	sub $t1, $zero, $t0
+	
+	li $v0, 1
+	move $a0, $t1
+	syscall
+	
+	li $v0, 10
+	syscall
+
+EX09:
+.data
+A: .word 10, 20, 30, 40, 50
+
+.text
+main:
+	la $s6, A           # carrega o ENDEREÇO base do vetor A em $s6
+	
+	lw $t0, 4($s6)      # $t0 = A[1] (valor 20)
+	addi $t0, $t0, 10   # $t0 = A[1] + 10 (valor 30)
+	sw $t0, 16($s6)     # A[4] = $t0 (sobrescreve o 50 por 30)
+		
+	li $v0, 1
+	lw $a0, 16($s6)     # lê A[4] da memória para imprimir e confirmar (30)
+	syscall
+	
+	li $v0, 10
+	syscall
+
+EX12:
+	li $t0, 10
+	li $t1, 3
+	
+	div $t0, $t1       # LO = 3 (quociente), HI = 1 (resto)
+	
+	mflo $s0           # $s0 = quociente (3)
+	mfhi $s1           # $s1 = resto (1)
+	
+	li $v0, 10
+	syscall
+
+EX13:
+.data
+hello_world: .asciiz "Ola, MIPS!\n"
+
+.text
+main:
+	li $v0, 4 
+	la $a0, hello_world
+	syscall
+	
+	li $v0, 10
+	syscall
+
+EX14:
+	li $v0, 5 
+	syscall
+	
+	sll $t1, $v0, 1
+	
+	li $v0, 1
+	move $a0, $t1
+	syscall
+	
+	li $v0, 10
+	syscall
+
+EX16:
+	li $s0, 1 # i
+	li $s1, 1 # j
+	li $s2, 0 # f
+	li $s3, 3 # g
+	li $s4, 4 # h
+	
+	beq $s0, $s1, igual # if (i == j)
+	sub $s2, $s3, $s4 # else f = g - h
+	j fim
+	
+	igual:
+		add $s2, $s3, $s4 # f = g + h
+	
+	fim: 
+		li $v0, 1
+		move $a0, $s2
+		syscall
+		
+		li $v0, 10
+		syscall
+
