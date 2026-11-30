@@ -541,3 +541,153 @@ main:
 
 	li $v0, 10
 	syscall
+
+Ex13:
+.data
+
+.text
+main:
+	# aloca o vetor para 6 elementos
+	li $v0, 9
+	li $a0, 24
+	syscall
+	move $s0, $v0
+	
+	li $t0, 0 # indice
+	loop:
+		beq $t0, 6, fim
+		
+		# prepara o endero em t1
+		sll $t1, $t0, 2
+		addu $t1, $s0, $t1
+		
+		# adiciona os valores 10, 11, 12, 13, 14, 15
+		addi $t2, $t0, 10
+		
+		# salva no vetor
+		sw $t2, 0($t1)
+		
+		addi $t0, $t0, 1
+		j loop
+	fim:
+	
+	li $t0, 0 # indice
+	loop_imprime:
+		beq $t0, 6, fim_imprime
+		
+		sll $t1, $t0, 2
+		addu $t1, $s0, $t1
+		lw $a0, 0($t1)
+		
+		li $v0, 1
+		syscall
+		
+		li $v0, 11
+		li $a0, 32
+		syscall
+		
+		addi $t0, $t0, 1
+		j loop_imprime
+	fim_imprime:
+	
+	li $v0, 10
+	syscall
+
+Ex14:
+.data
+enunciado: .asciiz "Digite N (1 a 100)\n"
+erro: .asciiz "Valor invalido\n"
+soma: .asciiz "Soma total: "
+
+.text
+main:
+	li $v0, 4
+	la $a0, enunciado
+	syscall
+	
+	# le o N
+	li $v0, 5
+	syscall
+	
+	move $s1, $v0
+	
+	# verifica intervalo
+	blt $s1, 1, fim_erro
+	bgt $s1, 100, fim_erro
+	
+	# aloca o vetor para N elementos
+	sll $t1, $s1, 2
+	
+	li $v0, 9
+	move $a0, $t1
+	syscall
+	move $s0, $v0
+		
+	li $t7, 0 # soma total
+	
+	li $t0, 0 # indice
+	loop:
+		beq $t0, $s1, fim
+		
+		# prepara o endero em t1
+		sll $t1, $t0, 2
+		addu $t1, $s0, $t1
+		
+		# adiciona valores até N
+		li $v0, 5
+		syscall
+		
+		move $t2, $v0
+		
+		# salva no vetor
+		sw $t2, 0($t1)
+		
+		# soma no total
+		add $t7, $t7, $t2
+		
+		addi $t0, $t0, 1
+		j loop
+	fim:
+	
+	li $t0, 0 # indice
+	loop_imprime:
+		beq $t0, $s1, fim_imprime
+		
+		sll $t1, $t0, 2
+		addu $t1, $s0, $t1
+		lw $a0, 0($t1)
+		
+		li $v0, 1
+		syscall
+		
+		li $v0, 11
+		li $a0, 32
+		syscall
+		
+		addi $t0, $t0, 1
+		j loop_imprime
+	fim_imprime:
+	
+	li $v0, 11
+	li $a0, 10
+	syscall
+	
+	li $v0, 4
+	la $a0, soma
+	syscall
+	
+	li $v0, 1
+	move $a0, $t7
+	syscall
+	
+	li $v0, 10
+	syscall
+	
+	
+fim_erro:
+	li $v0, 4
+	la $a0, erro
+	syscall
+
+	li $v0, 10
+	syscall
